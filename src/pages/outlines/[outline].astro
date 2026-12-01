@@ -10,27 +10,44 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
-  const allposts = await getCollection('blog');   
-  
-  const uniqueOutlines = [...new Set(allposts.map((post) => post.data.outline).flat())].filter(Boolean);
-  
+  const allposts = await getCollection('blog');
+
+  const uniqueOutlines = [
+    ...new Set(
+      allposts
+        .flatMap((post) => post.data.outline ?? [])
+    )
+  ];
+
   return uniqueOutlines.map((currentOutline) => {
+
     const filteredPosts = allposts
-    .filter((post) => {
-      if (!post.data.outline) return false;
-      
-      if (Array.isArray(post.data.outline)) {
-        return post.data.outline.includes(currentOutline);
-      }
-      return post.data.outline === currentOutline;
-    })
-    .sort((a, b) =>
-        new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime()
+      .filter((post) => {
+        const outline = post.data.outline;
+
+        if (Array.isArray(outline)) {
+          return outline.includes(currentOutline);
+        }
+
+        return outline === currentOutline;
+      })
+      .sort((a, b) =>
+        new Date(b.data.pubDate).getTime() -
+        new Date(a.data.pubDate).getTime()
       );
 
+    console.log(
+      `Outline: ${currentOutline}`,
+      filteredPosts.map((post) => post.data.title)
+    );
+
     return {
-      params: { outline: currentOutline }, 
-      props: { posts: filteredPosts },
+      params: {
+        outline: currentOutline,
+      },
+      props: {
+        posts: filteredPosts,
+      },
     };
   });
 }
