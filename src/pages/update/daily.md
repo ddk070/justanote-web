@@ -441,4 +441,4 @@ search-console add sitemap，修改權重筆記、新增Bonus tools、maya官方
 ***
 
 ### 2026-12-01_週二
-處理basehead網站預覽縮圖。
+處理basehead網站預覽縮圖、修復圖片連結錯誤問題。
