@@ -5,7 +5,7 @@ pubDate: '2026/11/25'
 outline: 'B3DModel'
 tags:
   - blender
-  - Model
+  - B3DModel
   - 外掛
   - 腳本
 ---

@@ -5,7 +5,7 @@ pubDate: '2026/09/15'
 outline: 'B3D基礎'
 tags:
   - blender
-  - 基礎
+  - B3D基礎
   - 快捷鍵
   - 步驟教學
 ---
