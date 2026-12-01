@@ -2,7 +2,7 @@
 title: 'maya跨blender生存設定'
 description: 'maya跨blender生存設定'
 pubDate: '2026/09/15'
-outline: '基礎'
+outline: 'B3D基礎'
 tags:
   - blender
   - 基礎

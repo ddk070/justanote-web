@@ -2,7 +2,7 @@
 title: 'Maya Workflow Kit'
 description: 'blender Maya Workflow Kit'
 pubDate: '2026/11/25'
-outline: 'Model'
+outline: 'B3DModel'
 tags:
   - blender
   - Model
@@ -15,7 +15,7 @@ tags:
 
 [Maya Workflow Kit_官方網站下載](https://5hyuns.github.io/maya-workflow-kit-for-blender/)
 
-- 免費下載
+- 免費下載（ blender外掛 ）
 - 可自行切換MAYA界面與Blender原生界面
 - 仿Maya界面、快捷鍵......
 - 功能尚未完整，僅用於建模，不錯
@@ -29,7 +29,7 @@ tags:
 2. the Channel Box and Attribute Editor
 3. menu set
 4. shelves and option windows
-
+5. more......
 
 # 安裝
 1. 下載最新ZIP檔
