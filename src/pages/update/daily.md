@@ -442,3 +442,8 @@ search-console add sitemap，修改權重筆記、新增Bonus tools、maya官方
 
 ### 2026-12-01_週二
 處理basehead網站預覽縮圖、修復圖片連結錯誤問題，改outline讓blender大綱連結正確。
+
+***
+
+### 2026-12-02_週三
+新增404
