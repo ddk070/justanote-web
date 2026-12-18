@@ -457,3 +457,8 @@ search-console add sitemap，修改權重筆記、新增Bonus tools、maya官方
 
 ### 2026-12-17_週四
 新增Animo for Blender、命名公約
+
+***
+
+### 2026-12-18_週五
+新增文字編輯器、Blender Project
