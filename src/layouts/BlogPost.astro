@@ -4,7 +4,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import Tags from '../components/Tags.astro'
+import Tags from '../components/Tags.astro';
 import { render, type CollectionEntry } from 'astro:content';
 import Toc from '../components/Toc.astro';
 
@@ -13,111 +13,82 @@ interface Props {
 }
 
 const { post } = Astro.props as Props;
-
 const { Content, headings } = await render(post);
-const { title, description, pubDate, updatedDate, heroImage } = post.data; 
-
-
+const { title, description, pubDate, updatedDate, heroImage } = post.data;
 ---
 
 <html lang="zh-TW">
 	<head>
 		<BaseHead title={title} description={description} />
-		<style>
-			main {
-				width: 100%;
-			}
-			.hero-image {
-				width: 100%;
-			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 0.5rem);
-				margin: auto;
-				padding: 0.5rem 0;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-				font-size: 3rem;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
-			}
-		</style>
 	</head>
 
 	<body>
 		<Header />
-		<main >
-			<div class="three-column-layout ">
-				<!-- 左邊欄 -->
+		<main>
+			<div class="three-column-layout">
+				<!-- 左邊欄（僅桌機顯示） -->
 				<aside class="sidebar desktop-toc">
-				<div class="nav-card ">
-					<h4>目錄</h4>
-					<Toc headings={headings} />
-				</div>
+					<div class="nav-card">
+						<h4>目錄</h4>
+						<Toc headings={headings} />
+					</div>
 				</aside>
 
 				<!-- 中間欄 -->
 				<article class="center-content">
 					<div class="hero-image">
-						{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+						{heroImage && (
+							<Image
+								width={1020}
+								height={510}
+								src={heroImage}
+								alt={title}
+							/>
+						)}
 					</div>
+
 					<div class="prose">
 						<div class="title">
 							<h1>{title}</h1>
-							
 							<div class="date">
 								<FormattedDate date={pubDate} />
-									<aside class="sidebar mobile-toc">
-										<details open class="nav-card">
-											<summary>
-											<h4>目錄</h4>
-											</summary>
-											<div class="toc-content">
-											<Toc headings={headings} />
-											</div>
-										</details>
-									</aside>
-								{
-									updatedDate && (
-										<div class="last-updated-on">
-											Last updated on <FormattedDate date={updatedDate} />
-										</div>
-									)
-								}
+								{updatedDate && (
+									<div class="last-updated-on">
+										Last updated on <FormattedDate date={updatedDate} />
+									</div>
+								)}
 							</div>
-							
+
+							<!-- 手機與平板用目錄 -->
+							<aside class="mobile-toc">
+								<details open class="nav-card">
+									<summary>
+										<h4>目錄</h4>
+									</summary>
+									<div class="toc-content">
+										<Toc headings={headings} />
+									</div>
+								</details>
+							</aside>
 						</div>
+
 						<div class="mk">
 							<Content />
+						</div>
+
+						<!-- 手機與平板用 Tags（避免側欄在平板擠壓） -->
+						<div class="mobile-tags">
+							<Tags variant="page" />
 						</div>
 					</div>
 				</article>
 
-				<!-- 右邊攔 -->
-				<aside class="sidebar">
-    			<div class="sticky-card">
-					<Tags variant="page"/>
-				</div>
-  				</aside>	
+				<!-- 右邊欄（僅桌機顯示） -->
+				<aside class="sidebar desktop-tags">
+					<div class="sticky-card">
+						<Tags variant="page" />
+					</div>
+				</aside>
 			</div>
 		</main>
 		<Footer />
@@ -125,233 +96,236 @@ const { title, description, pubDate, updatedDate, heroImage } = post.data;
 </html>
 
 <style>
-	
-	/* 目錄 */
-	.sidebar{
-		background-color: #cfdfe4; 
-		padding: 2rem ;
-		border-radius: 1rem;
-		position: sticky;
-		top: 80px;
-		height: fit-content;
-	}
-	/* 讓 details / summary 看起來像個卡片 */
-	.nav-card {
-	overflow: hidden;
+	*, *::before, *::after {
+		box-sizing: border-box;
 	}
 
-	/* 標題欄位設定 */
-	.nav-card summary {
-	cursor: pointer;
-	user-select: none;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	list-style: none;
+	main {
+		width: 100%;
+		overflow-x: clip;
 	}
 
-	/* 針對 Safari 移除預設箭頭 */
-	.nav-card summary::-webkit-details-marker {
-	display: none;
+	.three-column-layout {
+		display: flex;
+		flex-direction: column;
+		width: 100%;
+		padding: 0 1rem 2rem;
 	}
 
-	/* 標題文字調整 */
-	.nav-card summary h4 {
-	margin: 0;
-	display: inline-block;
-	font-size: 1.125rem;
-	}
-
-	/* 自訂右側的 +/- 或箭頭符號 (這裡示範用 CSS 做小箭頭) */
-	.nav-card summary::after {
-	content: "›";
-	font-size: 1.25rem;
-	font-weight: bold;
-	transition: transform 0.2s ease;
-	}
-
-	/* 當 details 展開 (open) 時，讓箭頭旋轉 90 度 */
-	.nav-card[open] summary::after {
-	transform: rotate(90deg);
-	}
-
-	/* 展開後的目錄內容區塊內縮 */
-	.toc-content {
-	margin-top: 1rem;
-	border-top: 1px solid #748097;
-	}
-
-	.desktop-toc {
-		display: none;
-	}
-	.center-content{
+	.center-content {
+		width: 100%;
+		min-width: 0;
 		margin-bottom: 2rem;
 	}
-	.mobile-toc {
+
+	.hero-image {
+		width: 100%;
+		margin-bottom: 1.25rem;
+	}
+
+	.hero-image img {
 		display: block;
-		background-color: #cfdfe4; 
-		margin-top: 2rem;
-		padding: 2rem;
+		width: 100%;
+		max-width: 1020px;
+		height: auto;
+		margin: 0 auto;
+		border-radius: 12px;
+		box-shadow: var(--box-shadow);
+	}
+
+	.prose {
+		width: 100%;
+		max-width: 720px;
+		margin: 0 auto;
+		padding: 0.5rem 0;
+		color: rgb(var(--gray-dark));
+	}
+
+	.title {
+		margin-bottom: 1.5rem;
+		padding: 0.75rem 0;
+		text-align: center;
+		line-height: 1.2;
+	}
+
+	.title h1 {
+		margin: 0 0 0.5rem 0;
+		font-size: clamp(1.85rem, 4vw, 3rem);
+	}
+
+	.date {
+		color: rgb(var(--gray));
+	}
+
+	.last-updated-on {
+		font-style: italic;
+		margin-top: 0.25rem;
+	}
+
+	/* 桌機側欄預設隱藏（手機與平板不擠壓主文） */
+	.desktop-toc,
+	.desktop-tags {
+		display: none;
+	}
+
+	.mobile-toc,
+	.mobile-tags {
+		display: block;
+		background-color: #cfdfe4;
+		margin-top: 1.5rem;
+		padding: 1.25rem 1.5rem;
 		border-radius: 1rem;
 		text-align: left;
 	}
-	.nav-card ul {
-	list-style: none;
-	padding: 0;
-	}
-	.nav-card li {
-	margin-bottom: 0.8rem;
-	}
-	.nav-card a {
-	color: #000000;
-	text-decoration: none;
-	transition: color 0.2s;
-	}
-	.nav-card a:hover {
-	color: #3182ce; /* 滑鼠移上去變藍色 */
+
+	/* 目錄 / details 卡片 */
+	.nav-card {
+		overflow: hidden;
 	}
 
-	/* markdown */
-	.mk :global(h1) {
-	font-size: 1.75rem;
-	font-weight: bold;
-	margin: 1.5rem 0;
+	.nav-card summary {
+		cursor: pointer;
+		user-select: none;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		list-style: none;
 	}
-	.mk :global(h2) {
-	font-size: 1.5rem;
-	margin: 1.5rem 0;
+
+	.nav-card summary::-webkit-details-marker {
+		display: none;
 	}
-	.mk :global(h3) {
-	font-size: 1.3rem;
-	font-weight: bold;
-	margin: 1rem 0;
+
+	.nav-card summary h4 {
+		margin: 0;
+		font-size: 1.125rem;
 	}
-	.mk :global(h4) {
-	font-size: 1.25rem;
-	font-weight: bold;
-	margin: 1rem 0;
+
+	.nav-card summary::after {
+		content: "›";
+		font-size: 1.25rem;
+		font-weight: bold;
+		transition: transform 0.2s ease;
 	}
-	.mk :global(h5) {
-	font-size: 1rem;
-	font-weight: bold;
-	margin: 1rem 0;
+
+	.nav-card[open] summary::after {
+		transform: rotate(90deg);
 	}
-	.mk :global(hr) {
-	border: none;
-	border-top: 1px solid rgb(var(--gray-light));
-	margin: 1.25rem 0;
+
+	.toc-content {
+		margin-top: 0.85rem;
+		padding-top: 0.85rem;
+		border-top: 1px solid #748097;
 	}
-	.mk :global(p) {
-	margin-bottom: 1rem;
-	font-size: 1.1rem;
+
+	.nav-card :global(ul) {
+		list-style: none;
+		padding: 0;
+		margin: 0;
 	}
-	.mk :global(ul) {
-	padding-left: 0;
-	margin-left: 0;
-	list-style-position: inside; /* 讓點點（圓點）留在行內，不向外突出 */
+
+	.nav-card :global(li) {
+		margin-bottom: 0.65rem;
 	}
-	.mk :global(ul li) {
-	font-size: 1.1rem;
-	line-height: 2.5;
-	margin-left: 0;
-  	padding-left: 0;
+
+	.nav-card :global(a) {
+		color: #000;
+		text-decoration: none;
 	}
+
+	.nav-card :global(a:hover) {
+		color: #3182ce;
+	}
+
+	/* Markdown 內容 */
+	.mk :global(h1) { font-size: 1.75rem; font-weight: bold; margin: 1.5rem 0 1rem; }
+	.mk :global(h2) { font-size: 1.5rem; font-weight: bold; margin: 1.5rem 0 0.85rem; }
+	.mk :global(h3) { font-size: 1.3rem; font-weight: bold; margin: 1.25rem 0 0.75rem; }
+	.mk :global(h4) { font-size: 1.2rem; font-weight: bold; margin: 1rem 0 0.6rem; }
+	.mk :global(h5) { font-size: 1.05rem; font-weight: bold; margin: 1rem 0 0.5rem; }
+	.mk :global(hr) { border: none; border-top: 1px solid rgb(var(--gray-light)); margin: 1.5rem 0; }
+	.mk :global(p) { margin-bottom: 1.1rem; font-size: 1.08rem; line-height: 1.8; }
+	.mk :global(ul),
 	.mk :global(ol) {
-	padding-left: 0;
-	margin-left: 0;
-	list-style-position: inside; /* 讓點點（圓點）留在行內，不向外突出 */
+		padding-left: 1.5rem;
+		margin: 0 0 1.25rem;
+		list-style-position: outside;
 	}
-	.mk :global(ol li) {
-	font-size: 1.1rem;
-	line-height: 2.5;
-	margin-left: 0;
-  	padding-left: 0;
+	.mk :global(li) {
+		font-size: 1.08rem;
+		line-height: 1.9;
+		margin-bottom: 0.35rem;
 	}
 	.mk :global(ol li)::marker {
-	color: #bbc4db;        /* 改顏色（例如藍色） */
-	font-weight: bold;     /* 數字加粗 */
-	font-size: 1.1em;      /* 數字稍大一點 */
-	font-family: monospace; /* 等寬字體 */
+		color: #8b9bb4;
+		font-weight: bold;
+		font-family: monospace;
 	}
 	.mk :global(img) {
-	margin: auto;
-	margin-bottom: 1.5rem;
+		display: block;
+		max-width: 100%;
+		height: auto;
+		margin: 1.5rem auto;
+		border-radius: 8px;
 	}
 
-	@media (min-width: 1024px) {
-		main{
-			width: 100%;
-			padding: 0;
-		}
-		.desktop-toc {
-			display: block; /* 電腦版：讓側邊欄目錄顯示出來 */
-		}
-
-		.mobile-toc {
-			display: none; /* 電腦版：隱藏內文裡的目錄，避免重複顯示！ */
-		}
-		/* 外層容器：分成 3 欄 */
+	/* 平板斷點（768px ~ 1023px） */
+	@media (min-width: 768px) {
 		.three-column-layout {
-		display: grid;
-		grid-template-columns: 1fr 3.5fr 1fr;
-		gap: 0; /* 👈 如果不想要欄位之間有縫隙，可以設為 0 */
-		width: 100%;
-		margin: 0;
-		padding: 0;
+			padding: 1.5rem 2.5rem 3rem;
 		}
 
-		/* 左、右側欄的基礎卡片樣式 */
-		.nav-card, .sticky-card {
-		position: sticky;
-		top: 7rem;
-		max-height: calc(100vh - 100px);
-		overflow-y: auto;
-		scrollbar-width: thin;
-		scrollbar-color: #948f8f transparent;
+		.mk :global(p),
+		.mk :global(li) {
+			font-size: 1.18rem;
+		}
+	}
+
+	/* 桌機斷點（1024px+） */
+	@media (min-width: 1024px) {
+		.three-column-layout {
+			display: grid;
+			grid-template-columns: minmax(200px, 1fr) minmax(0, 3.5fr) minmax(200px, 1fr);
+			gap: 1.5rem; /* 👈 可選：如果不想要貼齊左右邊緣，可以加一點間距 */
+			padding: 0 1rem; /* 👈 可選：讓左右兩側也有點呼吸空間 */
 		}
 
-		.center-content{
+		.sidebar {
+			background-color: #cfdfe4;
+			padding: 3rem 1.5rem 2rem;
+			border-radius: 1rem;
+			position: sticky;
+			top: 80px;
+			height: fit-content;
+			max-height: calc(100vh - 96px);
+			overflow-y: auto;
+			}
+
+		.desktop-toc,
+		.desktop-tags {
+			display: block;
+		}
+
+		.mobile-toc,
+		.mobile-tags {
+			display: none;
+		}
+
+		.center-content {
 			margin-top: 1rem;
+			padding: 0 2rem;
 		}
-		.sidebar{
-			padding: 3rem 2rem 2rem;
+
+		.mk :global(hr) { margin: 3rem 0; }
+		.mk :global(h1) { font-size: 2.5rem; margin-top: 2rem; }
+		.mk :global(h2) { font-size: 2.15rem; margin-top: 2rem; }
+		.mk :global(h3) { font-size: 1.75rem; margin-top: 2.5rem; }
+		.mk :global(h4) { font-size: 1.45rem; margin-top: 2.25rem; }
+		.mk :global(h5) { font-size: 1.25rem; margin-top: 2rem; }
+		.mk :global(p),
+		.mk :global(li) {
+			font-size: 1.35rem;
+			line-height: 1.95;
 		}
-		/* 簡單調整左側連結清單樣式 */
-		
-		/* markdown */
-	.mk :global(hr) {
-	margin: 3rem 0;
-	}
-	.mk :global(h1) {
-	font-size: 2.85rem;
-	margin-top: 2rem ;
-	}
-	.mk :global(h2) {
-	font-size: 2.5rem;
-	margin-top: 2rem ;
-	}
-	.mk :global(h3) {
-	font-size: 2.1rem;
-	margin-top: 3rem ;
-	}
-	.mk :global(h4) {
-	font-size: 1.8rem;
-	margin-top: 3rem ;
-	}
-	.mk :global(h5) {
-	font-size: 1.5rem;
-	margin-top: 3rem ;
-	}
-	.mk :global(p) {
-	font-size: 1.5rem;
-	margin-bottom: 3rem ;
-	}
-	.mk :global(ul li) {
-	font-size: 1.5rem;
-	}
-	.mk :global(ol li) {
-	font-size: 1.5rem;
-	}
 	}
 </style>
-

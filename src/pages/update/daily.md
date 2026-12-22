@@ -462,3 +462,8 @@ search-console add sitemap，修改權重筆記、新增Bonus tools、maya官方
 
 ### 2026-12-18_週五
 新增文字編輯器、Blender Project
+
+***
+
+### 2026-12-22_週二
+新增11篇快捷鍵文章、修復RWD文字顯示問題、側邊欄滾輪問題、更改"存放MAYA筆記"相關字句、新增LAYOUT給標籤和大綱共用。

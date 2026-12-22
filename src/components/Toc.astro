@@ -1,5 +1,4 @@
 ---
-// src/components/Toc.astro
 interface Heading {
   depth: number;
   slug: string;
@@ -13,17 +12,19 @@ interface Props {
 const { headings = [] } = Astro.props;
 ---
 
-<nav class="toc">
+<nav class="toc" aria-label="文章目錄">
   <ul>
     {
       headings.map((heading: Heading) => {
-        // 每深一層，往右縮進 12px
         const indent = (heading.depth - 1) * 12;
-        
+
         return (
           <li style={{ paddingLeft: `${indent}px` }}>
-            {/* 加上 data-slug 方便 JS 精準查找，避開 CSS Selector 轉譯問題 */}
-            <a href={`#${heading.slug}`} class="toc-link" data-slug={heading.slug}>
+            <a
+              href={`#${heading.slug}`}
+              class="toc-link"
+              data-slug={heading.slug}
+            >
               {heading.text}
             </a>
           </li>
@@ -35,17 +36,15 @@ const { headings = [] } = Astro.props;
 
 <style>
   .toc {
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    margin-top: 1rem;
-    
-
-  }
+  font-family: system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, sans-serif;
+  margin-top: 1rem;
+}
 
   .toc ul {
     list-style: none;
     padding: 0;
     margin: 0;
-    
   }
 
   .toc li {
@@ -64,62 +63,131 @@ const { headings = [] } = Astro.props;
   }
 
   .toc-link:hover {
-    color: #003ab8; /* 藍 600 */
+    color: #003ab8;
   }
 
-  /* 正在閱讀中的高亮狀態 */
+  /* 目前閱讀中的標題 */
   .toc-link.active {
-    color: #2563eb; /* 藍 600 */
+    color: #2563eb;
     font-weight: 600;
   }
 
   @media (min-width: 1024px) {
     .toc-link {
-    font-size: 1rem;
+      font-size: 1rem;
+    }
   }
-  
-  html {
+
+  :global(html) {
     scroll-padding-top: 100px;
-    scroll-behavior: smooth; /* 順便加上平滑滾動 */
-    
-  }
+    scroll-behavior: smooth;
   }
 </style>
 
+
 <script>
-  function setupTocObserver() {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const id = entry.target.getAttribute('id');
-          if (!id) return;
+  let cleanupToc: (() => void) | null = null;
 
-          // 1. 先清除所有 TOC 連結的 active 狀態
-          document.querySelectorAll('.toc .toc-link').forEach((link) => {
-            link.classList.remove('active');
-          });
+  function setupToc() {
+    // 清除舊的監聽器
+    cleanupToc?.();
 
-          // 2. 透過 data-slug 屬性精準匹配並高亮當前標題
-          const activeLink = document.querySelector(`.toc .toc-link[data-slug="${CSS.escape(id)}"]`);
-          if (activeLink) {
-            activeLink.classList.add('active');
+    // 取得文章內所有標題
+    const headings = Array.from(
+      document.querySelectorAll(
+        '.mk h1, .mk h2, .mk h3, .mk h4, .mk h5, .mk h6'
+      )
+    );
+
+    // 取得桌機及手機的所有目錄連結
+    const links = document.querySelectorAll<HTMLAnchorElement>('.toc-link');
+
+    if (!headings.length || !links.length) {
+      console.warn('TOC：找不到文章標題或目錄連結');
+      return;
+    }
+
+    let ticking = false;
+
+    function updateToc() {
+      const offset = 130;
+      let activeHeading = headings[0];
+
+      // 找出目前閱讀位置所對應的標題
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= offset) {
+          activeHeading = heading;
+        } else {
+          break;
+        }
+      }
+
+      const activeId = activeHeading.id;
+
+      // 同步更新所有目錄
+      links.forEach((link) => {
+        const isActive = link.dataset.slug === activeId;
+
+        if (isActive) {
+  const container = link.closest('.sidebar, .mobile-toc');
+
+        if (container) {
+          const linkRect = link.getBoundingClientRect();
+          const containerRect = container.getBoundingClientRect();
+
+          if (linkRect.bottom > containerRect.bottom) {
+            container.scrollBy({
+              top: linkRect.bottom - containerRect.bottom,
+              behavior: 'smooth',
+            });
+          } else if (linkRect.top < containerRect.top) {
+            container.scrollBy({
+              top: linkRect.top - containerRect.top,
+              behavior: 'smooth',
+            });
           }
         }
+      }
+
+        link.classList.toggle('active', isActive);
+
+        if (isActive) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
       });
-    }, { 
-      // rootMargin 決定觸發判定區域：上方留 -80px (避開 Header)，下方留 -60% 視窗長度
-      rootMargin: '-80px 0px -60% 0px',
-      threshold: 1.0
+
+      ticking = false;
+    }
+
+    // 避免捲動時重複執行
+    function handleScroll() {
+      if (!ticking) {
+        window.requestAnimationFrame(updateToc);
+        ticking = true;
+      }
+    }
+
+    window.addEventListener('scroll', handleScroll, {
+      passive: true,
     });
 
-    // 監聽文章內容區域裡所有的標題
-    const headings = document.querySelectorAll('article h1, article h2, article h3, article h4, article h5, article h6');
-    headings.forEach((heading) => observer.observe(heading));
+    window.addEventListener('resize', handleScroll);
+
+    // 初次載入立即執行
+    updateToc();
+
+    // 提供清除監聽器的方法
+    cleanupToc = () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }
 
-  // 初次載入執行
-  setupTocObserver();
+// 初次載入
+setupToc();
 
-  // 如果你有使用 Astro 的 Client-side Routing (View Transitions)，跳頁時自動重新綁定
-  document.addEventListener('astro:page-load', setupTocObserver);
+// 支援 Astro 頁面切換
+document.addEventListener('astro:page-load', setupToc);
 </script>
