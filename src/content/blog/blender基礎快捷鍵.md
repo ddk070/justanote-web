@@ -30,8 +30,6 @@ tags:
 
 **另存新檔（Save As）：** `Shift` + `Ctrl` + `S`<br>
 
-**開啟最近使用檔案選單（Open Recent）：** `F4` → File<br>
-
 **退出 Blender（Quit）：** `Ctrl` + `Q`<br>
 
 ## 復原與重做
@@ -45,7 +43,7 @@ tags:
 ## 面板與版面
 
 **切換工具列（Toolbar）：** `T`<br>
-
+**工具列（Toolbar）：** `Shift`+`Space`<br>
 **切換側邊欄（Sidebar）：** `N`<br>
 
 **最大化／還原目前編輯區域（Maximize Area）：** `Ctrl` + `Space`<br>
